@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module SL
-  VERSION = '2.3.96'
+  VERSION = '2.3.97'
 end
 
 # Main module
