@@ -211,6 +211,9 @@ require_relative "searches/kagi"
 require_relative "searches/keenable"
 
 # import
+require_relative "searches/specstream"
+
+# import
 require_relative "searches/google"
 
 # import

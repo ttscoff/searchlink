@@ -69,6 +69,61 @@ describe "CLI" do
     end
   end
 
+  describe SL::SpecStreamSearch do
+    let(:link_text) { "Brett Terpstra" }
+    before do
+      allow(SL).to receive(:notify)
+      allow(SL).to receive(:add_error)
+    end
+
+    it "falls back to DuckDuckGo when no API key is configured" do
+      allow(described_class).to receive(:api_key?).and_return(false)
+      allow(SL).to receive(:ddg).and_return(["https://example.com", "Example", link_text])
+
+      url, = described_class.search("ss", "brett terpstra", link_text)
+
+      expect(SL).to have_received(:ddg).with("brett terpstra", link_text, google: false)
+      expect(url).to eq("https://example.com")
+    end
+
+    it "sends the query with a Bearer key and returns the first source" do
+      described_class.instance_variable_set(:@api_key, "test_specstream_key")
+      allow(described_class).to receive(:api_key?).and_return(true)
+
+      response = {
+        data: {
+          sources: [
+            { title: "No URL" },
+            { url: "https://brettterpstra.com/", title: "Brett Terpstra", snippet: "Writer and developer" }
+          ]
+        }
+      }
+      json_double = instance_double(Curl::Json, code: "200", json: response)
+      allow(Curl::Json).to receive(:new).and_return(json_double)
+
+      url, title, text = described_class.search("ss", "brett terpstra", link_text)
+
+      expect(Curl::Json).to have_received(:new).with(
+        "https://api.specstream.ai/v1/web-search?q=brett%20terpstra&num=1&speed=fast",
+        hash_including(headers: hash_including("Authorization" => "Bearer test_specstream_key"))
+      )
+      expect(url).to eq("https://brettterpstra.com/")
+      expect(title).to eq("Brett Terpstra")
+      expect(text).to eq(link_text)
+    end
+
+    it "falls back to DuckDuckGo on a non-200 response" do
+      described_class.instance_variable_set(:@api_key, "test_specstream_key")
+      allow(described_class).to receive(:api_key?).and_return(true)
+      allow(Curl::Json).to receive(:new).and_return(instance_double(Curl::Json, code: "401", json: nil))
+      allow(SL).to receive(:ddg).and_return(["https://example.com", "Example", link_text])
+
+      url, = described_class.search("ss", "brett terpstra", link_text)
+
+      expect(url).to eq("https://example.com")
+    end
+  end
+
   describe SL::KagiSearch do
     let(:link_text) { "Brett Terpstra" }
     before do
