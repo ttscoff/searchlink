@@ -1,3 +1,11 @@
+### 2.3.97
+
+2026-12-03 13:37
+
+#### FIXED
+
+- MacOS **notifications** safely handle quotes and backslashes in titles and subtitles
+
 ### 2.3.96
 
 2026-11-22 07:25
