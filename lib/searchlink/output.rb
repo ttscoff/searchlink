@@ -84,10 +84,11 @@ module SL
     def notify(title, subtitle)
       return unless SL.config["notifications"]
 
-      title = title.gsub(/"/, '\\"')
-      subtitle = subtitle.gsub(/"/, '\\"')
-
-      `osascript -e 'display notification "SearchLink" with title "#{title}" subtitle "#{subtitle}"'`
+      quote = lambda do |text|
+        text.to_s.gsub("\\", "\\\\").gsub('"', '\\"')
+      end
+      script = %(display notification "SearchLink" with title "#{quote.call(title)}" subtitle "#{quote.call(subtitle)}")
+      system("osascript", "-e", script)
     end
   end
 end
